@@ -2,6 +2,10 @@ import axios from 'axios'
 
 const API_BASE_URL = 'http://localhost:8001/api'
 
+// Drop unset filters ('all' or empty) so the backend only sees active ones.
+const toParams = (filters) =>
+  Object.fromEntries(Object.entries(filters).filter(([, v]) => v && v !== 'all'))
+
 export const api = {
   async getInventory(filters = {}) {
     const params = new URLSearchParams()
@@ -101,6 +105,32 @@ export const api = {
 
   async getPurchaseOrderByBacklogItem(backlogItemId) {
     const response = await axios.get(`${API_BASE_URL}/purchase-orders/${backlogItemId}`)
+    return response.data
+  },
+
+  async getQuarterlyReports(filters = {}) {
+    const response = await axios.get(`${API_BASE_URL}/reports/quarterly`, { params: toParams(filters) })
+    return response.data
+  },
+
+  async getMonthlyTrends(filters = {}) {
+    const response = await axios.get(`${API_BASE_URL}/reports/monthly-trends`, { params: toParams(filters) })
+    return response.data
+  },
+
+  async getRestockingRecommendations(budget = 0) {
+    const response = await axios.get(`${API_BASE_URL}/restocking/recommendations`, { params: { budget } })
+    return response.data
+  },
+
+  async getRestockingOrders() {
+    const response = await axios.get(`${API_BASE_URL}/restocking/orders`)
+    return response.data
+  },
+
+  // The server recomputes the items from the budget, so only the budget is sent.
+  async createRestockingOrder(budget) {
+    const response = await axios.post(`${API_BASE_URL}/restocking/orders`, { budget })
     return response.data
   }
 }

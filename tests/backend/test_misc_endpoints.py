@@ -241,3 +241,22 @@ class TestRootEndpoint:
         assert "version" in data
         assert isinstance(data["message"], str)
         assert isinstance(data["version"], str)
+
+
+class TestReportsFilters:
+    """Reports must honour the same global filters as the other pages."""
+
+    def test_quarterly_respects_warehouse_filter(self, client):
+        all_q = client.get("/api/reports/quarterly").json()
+        tokyo_q = client.get("/api/reports/quarterly?warehouse=Tokyo").json()
+        assert sum(q["total_orders"] for q in tokyo_q) < sum(q["total_orders"] for q in all_q)
+        tokyo_orders = client.get("/api/orders?warehouse=Tokyo").json()
+        assert sum(q["total_orders"] for q in tokyo_q) == len(tokyo_orders)
+
+    def test_monthly_trends_respects_month_filter(self, client):
+        data = client.get("/api/reports/monthly-trends?month=2025-01").json()
+        assert [m["month"] for m in data] == ["2025-01"]
+
+    def test_quarter_filter_limits_quarterly_report(self, client):
+        data = client.get("/api/reports/quarterly?month=Q2-2025").json()
+        assert [q["quarter"] for q in data] == ["Q2-2025"]

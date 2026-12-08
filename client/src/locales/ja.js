@@ -5,6 +5,8 @@ export default {
     inventory: '在庫',
     orders: '注文',
     finance: '財務',
+    restocking: '補充発注',
+    reports: 'レポート',
     demandForecast: '需要予測',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
@@ -112,6 +114,15 @@ export default {
     onTimeDelivery: '定時配達',
     itemsCount: '{count}件',
     quantity: '数量',
+    submitted: {
+      title: '提出済みの注文',
+      empty: '提出済みの補充発注はまだありません。',
+      submittedOn: '提出日',
+      leadTime: 'リードタイム',
+      leadTimeDays: '{days}日',
+      expectedDelivery: '納品予定日',
+      status: '提出済み'
+    },
     table: {
       orderNumber: '注文番号',
       orderId: '注文ID',
@@ -312,6 +323,89 @@ export default {
   },
 
   // Common
+  // Reports
+  reports: {
+    title: 'パフォーマンスレポート',
+    description: '四半期ごとの業績指標と月次トレンドを表示',
+    quarterly: '四半期パフォーマンス',
+    monthlyTrend: '月次収益トレンド',
+    monthOverMonth: '前月比分析',
+    noData: '選択したフィルターに一致する注文はありません',
+    table: {
+      quarter: '四半期',
+      totalOrders: '総注文数',
+      totalRevenue: '総収益',
+      avgOrderValue: '平均注文額',
+      fulfillmentRate: '履行率',
+      month: '月',
+      orders: '注文数',
+      revenue: '収益',
+      change: '増減',
+      growthRate: '成長率'
+    },
+    summary: {
+      totalRevenue: '総収益',
+      avgMonthlyRevenue: '月平均収益',
+      totalOrders: '総注文数',
+      bestQuarter: '最高業績の四半期'
+    }
+  },
+
+  // Backlog
+  backlog: {
+    title: 'バックログ管理',
+    description: '在庫不足を追跡して解消します',
+    highPriority: '高優先度',
+    mediumPriority: '中優先度',
+    lowPriority: '低優先度',
+    totalItems: 'バックログ総数',
+    items: 'バックログ項目',
+    empty: 'バックログはありません。すべての注文を履行できます。',
+    table: {
+      orderId: '注文ID',
+      sku: 'SKU',
+      itemName: '品目名',
+      quantityNeeded: '必要数量',
+      quantityAvailable: '在庫数量',
+      shortage: '不足',
+      daysDelayed: '遅延日数',
+      priority: '優先度'
+    },
+    unitsShort: '{count}個不足',
+    days: '{count}日'
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '需要予測をもとに、予算内で補充発注を作成します',
+    budget: '利用可能な予算',
+    budgetHint: '需要が増加している品目を優先し、次に伸び率の高い品目に予算を配分します。',
+    itemsSelected: '選択品目数',
+    totalCost: '発注合計',
+    remaining: '予算残高',
+    leadTime: '納品リードタイム',
+    leadTimeDays: '{days}日',
+    recommended: '推奨品目',
+    noItems: '予算を増やすと推奨品目が表示されます。',
+    partial: '一部',
+    placeOrder: '発注する',
+    placing: '発注中...',
+    placed: '注文 {number} を提出しました。{days}日後に納品予定です。',
+    viewOrders: '注文で確認',
+    table: {
+      sku: 'SKU',
+      item: '品目',
+      trend: '傾向',
+      growth: '伸び率',
+      needed: '必要数',
+      quantity: '発注数',
+      unitCost: '単価',
+      lineCost: '小計',
+      leadTime: 'リードタイム'
+    }
+  },
+
   common: {
     loading: '読み込み中...',
     error: 'エラー',
