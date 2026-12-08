@@ -1,5 +1,6 @@
 import math
 from datetime import datetime, timedelta
+from uuid import uuid4
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
@@ -297,6 +298,62 @@ def get_monthly_trends(
     for m in months.values():
         m['revenue'] = round(m['revenue'], 2)
     return sorted(months.values(), key=lambda x: x['month'])
+
+
+# --- Tasks ---------------------------------------------------------------------
+
+# In-memory task list used by the Tasks modal (client/src/App.vue, TasksModal.vue).
+# Field names are camelCase because that is what the client sends and renders.
+tasks: List[dict] = []
+
+
+class Task(BaseModel):
+    id: str
+    title: str
+    priority: str
+    dueDate: str
+    status: str
+
+
+class CreateTaskRequest(BaseModel):
+    title: str = Field(min_length=1)
+    priority: str = Field("medium", pattern="^(high|medium|low)$")
+    dueDate: str
+
+
+@app.get("/api/tasks", response_model=List[Task])
+def get_tasks():
+    """List tasks, newest first"""
+    return tasks
+
+
+@app.post("/api/tasks", response_model=Task, status_code=201)
+def create_task(request: CreateTaskRequest):
+    """Create a task"""
+    # String ids so they never collide with the integer ids of the client's mock tasks.
+    task = {"id": f"task-{uuid4().hex[:8]}", **request.model_dump(), "status": "pending"}
+    tasks.insert(0, task)  # the client also prepends
+    return task
+
+
+@app.patch("/api/tasks/{task_id}", response_model=Task)
+def toggle_task(task_id: str):
+    """Toggle a task between pending and completed"""
+    task = next((t for t in tasks if t["id"] == task_id), None)
+    if not task:
+        raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
+    task["status"] = "completed" if task["status"] == "pending" else "pending"
+    return task
+
+
+@app.delete("/api/tasks/{task_id}")
+def delete_task(task_id: str):
+    """Delete a task"""
+    task = next((t for t in tasks if t["id"] == task_id), None)
+    if not task:
+        raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
+    tasks.remove(task)
+    return {"message": "Task deleted"}
 
 
 # --- Restocking ---------------------------------------------------------------
